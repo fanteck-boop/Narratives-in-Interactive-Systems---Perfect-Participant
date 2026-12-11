@@ -1118,7 +1118,7 @@ Please remain seated.");
         }
 
         // Team 2026-10-24: walk freely with the left stick, as on desktop. No teleport, no grab move (the slow walk down
-        // the corridor is part of the experience); walking pace; right stick snap turn; comfort vignette while moving.
+        // the corridor is part of the experience); walking pace; right stick smooth turn; no vignette.
         static void FreeWalk(GameObject rig)
         {
             foreach (var t in rig.GetComponentsInChildren<Transform>(true))
@@ -1151,17 +1151,7 @@ Please remain seated.");
                 so.ApplyModifiedPropertiesWithoutUndo();
                 PrefabUtility.RecordPrefabInstancePropertyModifications(mb);
             }
-            const string vigCopy = "Assets/_Project/Prefabs/TunnelingVignette.prefab";
-            var vsrc = AssetDatabase.FindAssets("TunnelingVignette t:Prefab").Select(AssetDatabase.GUIDToAssetPath).FirstOrDefault(p => p.Contains("Starter Assets"));
-            var cam = rig.GetComponentInChildren<Camera>(true);
-            if (vsrc == null || !cam) { Debug.LogWarning("[BuildLab] no TunnelingVignette or rig camera: comfort vignette skipped"); return; }
-            if (!AssetDatabase.LoadAssetAtPath<GameObject>(vigCopy)) AssetDatabase.CopyAsset(vsrc, vigCopy);
-            var vig = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(vigCopy), cam.transform);
-            vig.transform.localPosition = Vector3.zero; vig.transform.localRotation = Quaternion.identity;
-            var ctl = vig.GetComponent<TunnelingVignetteController>();
-            foreach (var p in rig.GetComponentsInChildren<LocomotionProvider>(true))
-                if (p is ContinuousMoveProvider || p is ContinuousTurnProvider) ctl.locomotionVignetteProviders.Add(new LocomotionVignetteProvider { locomotionProvider = p, enabled = true });
-            PrefabUtility.RecordPrefabInstancePropertyModifications(ctl); // plain C# edits on a prefab instance are lost otherwise
+            // no comfort vignette: playtesters found it ugly and it did not help motion sickness (2026-12-11)
         }
 
         static void Systems()
