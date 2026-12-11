@@ -9,7 +9,7 @@ namespace PerfectParticipant
     // ponytail: one shared asset holds the runtime CharacterController ref, fine for one rig; per-rig instance if ever two.
     public class ClampedBodyManipulator : CharacterControllerBodyManipulator
     {
-        public const float MaxHeight = 1.8f; // + 0.08 skin offset + 0.08 skin = 1.96 m top, doorways are 2.1 m
+        public const float MaxHeight = 1.6f; // + 0.08 skin offset + 0.08 skin = 1.76 m top, doorways are 2.1 m (head is no collider, so a low capsule costs nothing)
 
         public override CollisionFlags MoveBody(Vector3 motion)
         {

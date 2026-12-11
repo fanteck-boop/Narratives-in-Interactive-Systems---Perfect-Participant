@@ -1,10 +1,9 @@
 using UnityEngine;
-using UnityEngine.XR.Interaction.Toolkit.Locomotion.Turning;
 
 namespace PerfectParticipant
 {
     // Seated option. Moves mark, table (+cube, tray), console, chair to a front arc around the seat (Spawn).
-    // Snap turn 45 only when seated. Window stays: it is straight ahead of the seat already. Classification untouched.
+    // Turning is the rig's right-stick smooth turn, seated or standing (this used to switch snap turn off when standing). Window stays: it is straight ahead of the seat already. Classification untouched.
     // Toggle before the session starts (content note S / A / X, DebugPanel). ponytail: fixed anchors, tune on device.
     public class SeatedMode : MonoBehaviour
     {
@@ -56,7 +55,6 @@ namespace PerfectParticipant
             Physics.SyncTransforms();
             foreach (var g in GrabTracker.All) g.SetHome();
             FindFirstObjectByType<RoomStateController>()?.Rehome();
-            foreach (var s in FindObjectsByType<SnapTurnProvider>(FindObjectsInactive.Include, FindObjectsSortMode.None)) { s.turnAmount = 45f; s.enabled = on; }
         }
     }
 }

@@ -5,7 +5,7 @@ As of 2026-12-09, HEAD 313130f. Verified in batchmode today: compile clean, Edit
 ## a) Quest and device
 - Done 2026-12-11: APK build command added (096f6f8, `ConfigureQuestBuild.BuildApkFromCommandLine`, output `Builds/PerfectParticipant.apk`) and the team played a build on the Quest. Needs the Android modules on the machine that builds.
 - Should: first headset notes fixed (HANDOFF decision 35: hand-relative walking, 1.8 m body cap for doors, single corridor hum, 0001 figure); re-test them on device. Still no full device pass: XR grab, poke (consent button, 3 cm travel), keycard swipe (0.2 m to `CardReader_n`), chair, door handle are desk-tested only (DesktopRig). Check: `adb logcat -s Unity`, play Intake to an ending.
-- Should: free locomotion (left stick 1.4 m/s, right snap turn, vignette; `BuildLabScene.FreeWalk`) and comfort in an 11 m corridor and a 14 x 14 m Hall only lightly played on a headset; full comfort check open.
+- Should: free locomotion (left stick 1.4 m/s, right stick smooth turn, vignette; `BuildLabScene.FreeWalk`) and comfort in an 11 m corridor and a 14 x 14 m Hall only lightly played on a headset; full comfort check open.
 - Should: 72 Hz is only text in `ARCHITECTURE.md`; no code sets a refresh rate, nothing profiled. Check with OVR Metrics Tool.
 - Should: realtime lights (about 6 to 10 active, decision 34), `CctvFeed` render textures (256x144, Room 4 and Room 6) and `AudioReverbZone` in the Hall are unmeasured on Quest.
 - Should: `HandTrackingManifest` and the generated AndroidManifest are untested; hand tracking never tried. XR Plug-in Management Android validation warnings not checked.

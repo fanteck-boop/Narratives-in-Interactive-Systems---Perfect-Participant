@@ -1130,6 +1130,7 @@ Please remain seated.");
                 {
                     so.FindProperty("m_TeleportMode").objectReferenceValue = null;
                     so.FindProperty("m_TeleportModeCancel").objectReferenceValue = null;
+                    so.FindProperty("m_SmoothTurnEnabled").boolValue = true; // playtest: right stick turns smoothly, no snap
                 }
                 else if (mb is ContinuousMoveProvider)
                 {
@@ -1159,7 +1160,7 @@ Please remain seated.");
             vig.transform.localPosition = Vector3.zero; vig.transform.localRotation = Quaternion.identity;
             var ctl = vig.GetComponent<TunnelingVignetteController>();
             foreach (var p in rig.GetComponentsInChildren<LocomotionProvider>(true))
-                if (p is ContinuousMoveProvider || p is SnapTurnProvider) ctl.locomotionVignetteProviders.Add(new LocomotionVignetteProvider { locomotionProvider = p, enabled = true });
+                if (p is ContinuousMoveProvider || p is ContinuousTurnProvider) ctl.locomotionVignetteProviders.Add(new LocomotionVignetteProvider { locomotionProvider = p, enabled = true });
             PrefabUtility.RecordPrefabInstancePropertyModifications(ctl); // plain C# edits on a prefab instance are lost otherwise
         }
 
