@@ -50,6 +50,27 @@ namespace PerfectParticipant.Editor
             catch (Exception e) { Debug.LogError("[ConfigureQuest] " + e); EditorApplication.Exit(1); }
         }
 
+        // Run with -buildTarget Android so no switch is needed. Output: Builds/PerfectParticipant.apk
+        public static void BuildApkFromCommandLine()
+        {
+            try
+            {
+                Player();
+                Xr(BuildTargetGroup.Android);
+                AssetDatabase.SaveAssets();
+                var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+                {
+                    scenes = new[] { "Assets/Scenes/Lab.unity" },
+                    locationPathName = "Builds/PerfectParticipant.apk",
+                    target = BuildTarget.Android,
+                    targetGroup = BuildTargetGroup.Android,
+                });
+                Debug.Log($"[BuildApk] {r.summary.result} {r.summary.totalSize / 1048576} MB, {r.summary.totalErrors} errors");
+                EditorApplication.Exit(r.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded ? 0 : 1);
+            }
+            catch (Exception e) { Debug.LogError("[BuildApk] " + e); EditorApplication.Exit(1); }
+        }
+
         static void Player()
         {
             PlayerSettings.companyName = "NIS";
