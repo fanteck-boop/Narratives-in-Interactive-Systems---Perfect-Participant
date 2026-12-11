@@ -448,7 +448,10 @@ namespace PerfectParticipant
             // hum: pitch sags with composure, winds down on HumStop
             if (humOn && !hum.isPlaying) hum.Play();
             float ha = 1f - Mathf.Exp(-dt / 2f);
-            hum.volume = Mathf.Lerp(hum.volume, humOn ? 0.15f : 0f, ha);
+            // one hum at a time: the lab hum (half 2D, so heard anywhere) and the corridor hum are the same 100/200 Hz clip
+            // at nearby pitches; together they beat (playtest). The lab hum yields outside the lab and while the corridor one is up.
+            bool labHum = humOn && !outLab && corridorHum.volume <= 0f;
+            hum.volume = Mathf.Lerp(hum.volume, labHum ? 0.15f : 0f, ha);
             hum.pitch = Mathf.Lerp(hum.pitch, humOn ? Mathf.Lerp(0.75f, 1f, composure / 100f) : 0.25f, ha);
             if (!humOn && hum.isPlaying && hum.volume < 0.005f) hum.Stop();
 
@@ -499,6 +502,7 @@ namespace PerfectParticipant
         readonly List<Transform> hallObs = new List<Transform>(); // the Hall gallery: Condition B, watching
         TMP_Text screen;
         AudioSource corridorHum;
+        bool outLab;
 
         // Room 4 screen: the facility's running tally of the player (productive interactivity, brief 17.1).
         void ShowScore()
@@ -525,9 +529,10 @@ namespace PerfectParticipant
             if (cam)
             {
                 Watch(cam.transform.position);
-                bool outLab = cam.transform.position.z < CorridorLayout.LabDoorZ - CorridorLayout.Wall;
-                if (outLab && !corridorHum.isPlaying) corridorHum.Play();
-                corridorHum.volume = Mathf.MoveTowards(corridorHum.volume, outLab ? 0.06f : 0f, Time.deltaTime * 0.05f);
+                outLab = cam.transform.position.z < CorridorLayout.LabDoorZ - CorridorLayout.Wall;
+                bool on = outLab && hum.volume < 0.005f; // waits until the lab hum has faded (Update)
+                if (on && !corridorHum.isPlaying) corridorHum.Play();
+                corridorHum.volume = Mathf.MoveTowards(corridorHum.volume, on ? 0.06f : 0f, Time.deltaTime * 0.05f);
             }
             if (!dialogue || !cam || speakers.Count == 0) return;
             Vector3 h = cam.transform.position;

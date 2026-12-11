@@ -515,6 +515,10 @@ namespace PerfectParticipant.Editor
             Cb("Back", vc, new Vector3(0, 0.72f, -0.2f), new Vector3(0.45f, 0.5f, 0.04f), chairM, true);
             Cb("Stem", vc, new Vector3(0, 0.22f, 0), new Vector3(0.05f, 0.44f, 0.05f), M("Metal", G(0.55f), 0.7f));
             T("VoiceChairTag", vc, new Vector3(0, 0.8f, -0.178f), new Vector3(0, YawS, 0), "0001", 0.06f, new Vector2(0.3f, 0.1f), G(0.9f));
+            Seated0001(vc);
+            // the figure hides the chair tag from the front: a tent card on the desk carries the number toward the room
+            Cb("VoiceNameplate", hl, new Vector3(0f, 0.79f, dz + 0.24f), new Vector3(0.18f, 0.07f, 0.01f), paper, false, new Vector3(-15f, 0, 0));
+            T("VoiceNameplateText", hl, new Vector3(0f, 0.7915f, dz + 0.246f), new Vector3(15f, YawS, 0), "0001", 0.045f, new Vector2(0.17f, 0.06f), Ink);
             T("OnAir", hl, new Vector3(0, 1.35f, z1 + 0.01f), new Vector3(0, YawS, 0), "ON AIR", 0.3f, new Vector2(2f, 0.4f), new Color(0.9f, 0.1f, 0.08f));
             var lamp = E("VoiceLamp", hl, new Vector3(0, 2.2f, dz)).AddComponent<Light>();
             lamp.type = LightType.Spot; lamp.spotAngle = 50f; lamp.range = 4f; lamp.intensity = 6f; lamp.color = new Color(1f, 0.85f, 0.6f);
@@ -539,6 +543,30 @@ namespace PerfectParticipant.Editor
             // the name, at last, across the far wall
             T("HallTitle", hl, new Vector3(0, 3.6f, z1 + 0.01f), new Vector3(0, YawS, 0), "STUDY 3B\n<size=45%>OBEDIENCE TO PROCEDURE</size>", 0.9f, new Vector2(12f, 3f), Ink);
             T("HallSub", hl, new Vector3(0, 1.9f, z1 + 0.01f), new Vector3(0, YawS, 0), "Thank you for your participation. Participant 0418 is waiting.", 0.35f, new Vector2(11f, 0.6f), G(0.15f));
+        }
+
+        // 0001 in its own chair (playtest request): a dark seated shape facing desk and mic, hands in the lap so the desk
+        // props stay clear. Parented to VoiceChair (local +Z = desk). No colliders, nothing named Seat (DesktopRig sits on those).
+        static void Seated0001(Transform chair)
+        {
+            var f = E("Participant0001", chair, Vector3.zero).transform;
+            var sil = M("Silhouette", new Color(0.02f, 0.02f, 0.025f), 0f);
+            void Cap(string n, Vector3 p, Vector3 s, Vector3 r = default) => P(PrimitiveType.Capsule, "P0001_" + n, f, p, s, sil, false, r);
+            Cap("Torso", new Vector3(0, 0.86f, -0.04f), new Vector3(0.36f, 0.31f, 0.24f), new Vector3(8f, 0, 0)); // leans toward the mic
+            P(PrimitiveType.Sphere, "P0001_Head", f, new Vector3(0, 1.3f, 0.02f), new Vector3(0.19f, 0.23f, 0.2f), sil);
+            foreach (float x in new[] { -0.1f, 0.1f })
+            {
+                Cap("Thigh", new Vector3(x, 0.55f, 0.06f), new Vector3(0.14f, 0.18f, 0.14f), new Vector3(90f, 0, 0));
+                Cap("Shin", new Vector3(x, 0.27f, 0.24f), new Vector3(0.11f, 0.24f, 0.11f)); // the desk block starts at z 0.35
+                Cb("P0001_Foot", f, new Vector3(x, 0.035f, 0.24f), new Vector3(0.1f, 0.07f, 0.2f), sil);
+            }
+            foreach (float x in new[] { -0.22f, 0.22f })
+            {
+                Cap("UpperArm", new Vector3(x, 0.94f, -0.03f), new Vector3(0.09f, 0.15f, 0.09f), new Vector3(10f, 0, 0));
+                Cap("Forearm", new Vector3(x * 0.82f, 0.7f, 0.12f), new Vector3(0.08f, 0.14f, 0.08f), new Vector3(110f, 0, 0)); // hand on the thigh
+            }
+            Static(f.gameObject);
+            foreach (Transform t in f) Static(t.gameObject);
         }
 
         // Hall right wall (+X) with two openings: the 0418 waiting room at eye height (the cycle goes on) and, high up,
@@ -1103,9 +1131,24 @@ Please remain seated.");
                     so.FindProperty("m_TeleportMode").objectReferenceValue = null;
                     so.FindProperty("m_TeleportModeCancel").objectReferenceValue = null;
                 }
-                else if (mb is ContinuousMoveProvider) so.FindProperty("m_MoveSpeed").floatValue = 1.4f;
+                else if (mb is ContinuousMoveProvider)
+                {
+                    so.FindProperty("m_MoveSpeed").floatValue = 1.4f;
+                    // playtest: walk where the left controller points (flattened), not where the head looks
+                    var dir = so.FindProperty("m_LeftHandMovementDirection"); // DynamicMoveProvider (Samples): 1 = HandRelative
+                    if (dir != null) dir.enumValueIndex = 1; else Debug.LogWarning("[BuildLab] move provider has no hand-relative option, walk stays head-relative");
+                }
+                else if (mb is XRBodyTransformer)
+                {
+                    // tall players stuck in 2.1 m doorways: capsule followed head height, clamp it (ClampedBodyManipulator.MaxHeight)
+                    const string bodyAsset = "Assets/_Project/Data/ClampedBodyManipulator.asset";
+                    var cbm = AssetDatabase.LoadAssetAtPath<ClampedBodyManipulator>(bodyAsset);
+                    if (!cbm) { cbm = ScriptableObject.CreateInstance<ClampedBodyManipulator>(); AssetDatabase.CreateAsset(cbm, bodyAsset); }
+                    so.FindProperty("m_ConstrainedBodyManipulatorObject").objectReferenceValue = cbm;
+                }
                 else continue;
                 so.ApplyModifiedPropertiesWithoutUndo();
+                PrefabUtility.RecordPrefabInstancePropertyModifications(mb);
             }
             const string vigCopy = "Assets/_Project/Prefabs/TunnelingVignette.prefab";
             var vsrc = AssetDatabase.FindAssets("TunnelingVignette t:Prefab").Select(AssetDatabase.GUIDToAssetPath).FirstOrDefault(p => p.Contains("Starter Assets"));
